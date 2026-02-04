@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Adaèze 💝</title>
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #fff5f5;
+            font-family: 'Indie Flower', cursive;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background-color: #ff6b81;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes floatLetter {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, -20px) scale(1.2); opacity: 1; }
+            80% { transform: translate(-50%, -80vh) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -100vh) scale(0.8); opacity: 0; }
+        }
+
+        /* Main container */
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background-color: #ffebee;
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #ff6b81;
+            box-shadow: 0 8px 25px rgba(255, 107, 129, 0.3);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            margin: 20px 0;
+        }
+
+        .header_text {
+            font-size: 36px;
+            color: #ff6b81;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 107, 129, 0.2);
+        }
+
+        .subheader {
+            font-size: 20px;
+            color: #ff4757;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        /* GIF container */
+        .gif_container {
+            margin: 25px 0;
+        }
+
+        .gif_container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            border: 2px solid #ff6b81;
+        }
+
+        /* Countdown */
+        .countdown-container {
+            background: rgba(255, 107, 129, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #ff6b81;
+        }
+
+        .countdown-label {
+            font-size: 18px;
+            color: #ff4757;
+            margin-bottom: 8px;
+        }
+
+        #countdown-timer {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff3838;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            margin: 10px 0;
+        }
+
+        .countdown-message {
+            font-size: 16px;
+            color: #666;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 22px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #ff6b81;
+            color: white;
+            font-family: 'Indie Flower', cursive;
+            box-shadow: 0 4px 12px rgba(255, 107, 129, 0.3);
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            background-color: white;
+            color: #ff6b81;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(255, 107, 129, 0.4);
+        }
+
+        #noButton {
+            background-color: #ff4757;
+            transition: all 0.2s ease;
+        }
+
+        #noButton:hover {
+            background-color: white;
+            color: #ff4757;
+        }
+
+        /* Message section */
+        .message-section {
+            background: rgba(255, 107, 129, 0.08);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ff6b81;
+        }
+
+        .message-text {
+            font-size: 18px;
+            color: #ff6b81;
+            line-height: 1.5;
+        }
+
+        /* Response section */
+        .response-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .yes-response {
+            background: linear-gradient(45deg, rgba(76, 175, 80, 0.1), rgba(255, 107, 129, 0.1));
+            border: 2px solid #4CAF50;
+        }
+
+        .no-response {
+            background: rgba(255, 71, 87, 0.1);
+            border: 2px solid #ff4757;
+        }
+
+        /* Romantic message popup */
+        .romantic-popup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #ff6b81, #ff9ff3);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(255, 107, 129, 0.4);
+            animation: slideIn 0.5s ease-out;
+            text-align: center;
+            max-width: 90%;
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from { top: -100px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { top: 20px; opacity: 1; }
+            to { top: -100px; opacity: 0; }
+        }
+
+        /* Letter hearts */
+        .letter-heart {
+            position: fixed;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Date picker */
+        .date-picker-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .date-picker-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+        }
+
+        .date-picker-box h3 {
+            color: #ff6b81;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ff6b81;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: 'Indie Flower', cursive;
+        }
+
+        .date-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .date-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Indie Flower', cursive;
+        }
+
+        .date-save {
+            background: #ff6b81;
+            color: white;
+        }
+
+        .date-cancel {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff6b81;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header_text {
+                font-size: 28px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 20px;
+                min-width: 100px;
+            }
+            
+            .buttons {
+                gap: 15px;
+            }
+            
+            #countdown-timer {
+                font-size: 24px;
+            }
+            
+            .date-picker-box {
+                width: 90%;
+                padding: 20px;
+            }
+        }
+
+        /* Wiggle animation for No button */
+        @keyframes wiggle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .wiggle {
+            animation: wiggle 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Settings Button -->
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+
+    <!-- Date Picker Modal -->
+    <div class="date-picker-container" id="datePickerContainer">
+        <div class="date-picker-box">
+            <h3>Set Our Date 💝</h3>
+            <input type="datetime-local" id="datePicker" class="date-input">
+            <div class="date-buttons">
+                <button class="date-btn date-save" id="saveDateBtn">Save Date</button>
+                <button class="date-btn date-cancel" id="cancelDateBtn">Cancel</button>
+            </div>
+            <p style="margin-top: 15px; font-size: 14px; color: #666;">
+                This date will be saved for anyone you share this with!
+            </p>
+        </div>
+    </div>
+
+    <!-- Romantic Message Popup -->
+    <div id="romanticPopup" class="romantic-popup"></div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Personalized Greeting -->
+        <h1 class="header_text">Adaèze, Will You Go Out With Me? 💝</h1>
+        <div class="subheader">My Queen, My Heart, My Everything 👑</div>
+        
+        <!-- Countdown Timer -->
+        <div class="countdown-container">
+            <div class="countdown-label">Counting down until we meet! ⏳</div>
+            <div id="countdown-timer">Set a date first! ⚙️</div>
+            <div class="countdown-message" id="countdown-message">Click the gear icon to set our date</div>
+        </div>
+        
+        <!-- GIF -->
+        <div class="gif_container">
+            <img src="https://media.tenor.com/efbi1EpFlVUAAAAi/bugcat-capoo.gif" alt="Cute romantic GIF">
+        </div>
+        
+        <!-- Message Section -->
+        <div class="message-section">
+            <p class="message-text">
+                Adaèze, every moment with you feels magical.<br>
+                You light up my world like no one else. ✨
+            </p>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="buttons">
+            <button id="yesButton" class="btn">YES! 💖</button>
+            <button id="noButton" class="btn">No</button>
+        </div>
+        
+        <!-- Yes Response -->
+        <div id="yesResponse" class="response-section">
+            <div class="container yes-response" style="margin-top: 20px;">
+                <h2 style="color: #4CAF50; font-size: 32px;">YAY! ADAÈZE SAID YES! 🎉</h2>
+                <div class="gif_container">
+                    <img src="https://media.tenor.com/YTw87WdiaasAAAAi/tkthao219-capoo.gif" alt="Celebration GIF">
+                </div>
+                <p style="font-size: 20px; color: #4CAF50; margin: 15px 0;">
+                    You've made me the happiest person alive!<br>
+                    See you on <span id="dateDisplay">our date</span>! 😊
+                </p>
+                <button id="resetButton" class="btn" style="background: #4CAF50;">Ask Again</button>
+            </div>
+        </div>
+        
+        <!-- No Response -->
+        <div id="noResponse" class="response-section">
+            <div class="container no-response" style="margin-top: 20px;">
+                <h2 style="color: #ff4757; font-size: 32px;">Are you sure? 😅</h2>
+                <div class="gif_container">
+                    <img src="https://media.tenor.com/YTw87WdiaasAAAAi/tkthao219-capoo.gif" alt="Confused GIF">
+                </div>
+                <p style="font-size: 20px; color: #ff4757; margin: 15px 0;">
+                    Maybe think about it one more time?<br>
+                    Pretty please? 😉<br>
+                    <span style="font-size: 16px; color: #666;">(I promise it'll be fun!)</span>
+                </p>
+                <div class="buttons">
+                    <button id="yesAfterNo" class="btn">Okay Yes! 💖</button>
+                    <button id="reallyNo" class="btn">Really No</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Really No Response -->
+        <div id="reallyNoResponse" class="response-section">
+            <div class="container" style="background: rgba(255, 56, 56, 0.1); border-color: #ff3838; margin-top: 20px;">
+                <h2 style="color: #ff3838; font-size: 32px;">I know you meant yes anyway! 😉</h2>
+                <div class="gif_container">
+                    <img src="https://media.tenor.com/YTw87WdiaasAAAAi/tkthao219-capoo.gif" alt="Wink GIF">
+                </div>
+                <p style="font-size: 20px; color: #ff3838; margin: 15px 0;">
+                    Just kidding! But seriously...<br>
+                    I'd love to take you out sometime 💕<br>
+                    <span style="font-size: 16px; color: #666;">No take-backs! 😊</span>
+                </p>
+                <div class="buttons">
+                    <button id="finalYes" class="btn">Okay, Let's Go! 😊</button>
+                    <button id="finalYes2" class="btn">Yes Please! 💝</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Romantic messages for Adaèze
+        const ROMANTIC_MESSAGES = [
+            "Adaèze, you make every day brighter ✨",
+            "My heart skips a beat when I see your smile 💓",
+            "You're more beautiful than a perfect sunset 🌅",
+            "This moment is just for you 💝",
+            "I'd choose you in every lifetime",
+            "You mean everything to me 👑",
+            "You have my heart completely",
+            "You're absolutely amazing! 💫",
+            "Counting down until I see you ⏳",
+            "For you, my Adaèze, anything 💕",
+            "You're the melody to my heart's song 🎶",
+            "My feelings for you grow daily 🌱",
+            "You take my breath away 💖",
+            "Just thinking of you makes me smile 😊",
+            "You're my favorite thought 💭"
+        ];
+
+        // DOM Elements
+        const romanticPopup = document.getElementById('romanticPopup');
+        const countdownTimer = document.getElementById('countdown-timer');
+        const countdownMessage = document.getElementById('countdown-message');
+        const yesButton = document.getElementById('yesButton');
+        const noButton = document.getElementById('noButton');
+        const yesResponse = document.getElementById('yesResponse');
+        const noResponse = document.getElementById('noResponse');
+        const reallyNoResponse = document.getElementById('reallyNoResponse');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const datePickerContainer = document.getElementById('datePickerContainer');
+        const datePicker = document.getElementById('datePicker');
+        const saveDateBtn = document.getElementById('saveDateBtn');
+        const cancelDateBtn = document.getElementById('cancelDateBtn');
+
+        // Target date - will be loaded from localStorage or set by user
+        let TARGET_DATE = null;
+
+        // Load saved date from localStorage
+        function loadSavedDate() {
+            const savedDate = localStorage.getItem('valentineDate');
+            if (savedDate) {
+                TARGET_DATE = new Date(parseInt(savedDate));
+                updateCountdown();
+            } else {
+                // Default to tomorrow at 7 PM if no date is set
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(19, 0, 0, 0);
+                datePicker.value = tomorrow.toISOString().slice(0, 16);
+            }
+        }
+
+        // Create Adaèze name in floating hearts
+        function createNameHearts() {
+            const name = "ADAÈZE";
+            const colors = ['#ff6b81', '#ff4757', '#ff3838', '#ff9ff3', '#ffcccc'];
+            
+            name.split('').forEach((letter, index) => {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'letter-heart';
+                    heart.textContent = letter;
+                    heart.style.backgroundColor = colors[index % colors.length];
+                    
+                    // Random starting position at bottom
+                    const startX = 10 + Math.random() * 80;
+                    heart.style.left = `${startX}%`;
+                    heart.style.bottom = '0px';
+                    
+                    // Animation
+                    heart.style.animation = `floatLetter 4s ease-out forwards`;
+                    heart.style.animationDelay = `${index * 0.3}s`;
+                    
+                    document.body.appendChild(heart);
+                    
+                    // Remove after animation
+                    setTimeout(() => {
+                        if (heart.parentNode) heart.remove();
+                    }, 4000 + index * 300);
+                }, index * 300);
+            });
+        }
+
+        // Create floating hearts
+        function createHearts(count) {
+            const colors = ['#ff6b81', '#ff4757', '#ff3838', '#ff9ff3', '#ffcccc'];
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    
+                    // Random position at bottom
+                    const startX = Math.random() * window.innerWidth;
+                    heart.style.left = `${startX}px`;
+                    heart.style.bottom = '0px';
+                    
+                    // Random size
+                    const size = 10 + Math.random() * 20;
+                    heart.style.width = `${size}px`;
+                    heart.style.height = `${size}px`;
+                    
+                    // Random color
+                    heart.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Random animation duration
+                    const duration = 3 + Math.random() * 4;
+                    heart.style.animation = `floatUp ${duration}s ease-out forwards`;
+                    
+                    document.body.appendChild(heart);
+                    
+                    // Remove after animation
+                    setTimeout(() => {
+                        if (heart.parentNode) heart.remove();
+                    }, duration * 1000);
+                }, i * 100);
+            }
+        }
+
+        // Show romantic message
+        function showRomanticMessage() {
+            const message = ROMANTIC_MESSAGES[Math.floor(Math.random() * ROMANTIC_MESSAGES.length)];
+            romanticPopup.textContent = message;
+            romanticPopup.style.display = 'block';
+            
+            setTimeout(() => {
+                romanticPopup.style.animation = 'slideOut 0.5s ease-out forwards';
+                setTimeout(() => {
+                    romanticPopup.style.display = 'none';
+                    romanticPopup.style.animation = '';
+                }, 500);
+            }, 3000);
+        }
+
+        // Update countdown
+        function updateCountdown() {
+            if (!TARGET_DATE) {
+                countdownTimer.textContent = "Set a date first! ⚙️";
+                countdownMessage.textContent = "Click the gear icon to set our date";
+                return;
+            }
+            
+            const now = new Date();
+            const timeDifference = TARGET_DATE - now;
+            
+            // If the date has passed
+            if (timeDifference <= 0) {
+                countdownTimer.textContent = "It's time! 🎉";
+                countdownMessage.textContent = "Can't wait to see you! 😊";
+                if (dateDisplay) {
+                    dateDisplay.textContent = "today";
+                }
+                return;
+            }
+            
+            // Calculate time components
+            const days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
+            
+            // Format the date for display
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = TARGET_DATE.toLocaleDateString('en-US', dateOptions);
+            
+            if (dateDisplay) {
+                dateDisplay.textContent = formattedDate;
+            }
+            
+            // Show countdown based on time remaining
+            if (days > 30) {
+                countdownTimer.textContent = `${days} days`;
+                countdownMessage.textContent = `Until ${formattedDate.split(',')[0]}`;
+            } else if (days > 2) {
+                countdownTimer.textContent = `${days} days ${hours}h`;
+                countdownMessage.textContent = "Getting closer! 😊";
+            } else if (days > 0) {
+                countdownTimer.textContent = `${days}d ${hours}h ${minutes}m`;
+                countdownMessage.textContent = "Almost there! ✨";
+            } else {
+                countdownTimer.textContent = `${hours}h ${minutes}m ${seconds}s`;
+                countdownMessage.textContent = "Today's the day! 💫";
+            }
+        }
+
+        // Save date to localStorage
+        function saveDate() {
+            const selectedDate = new Date(datePicker.value);
+            if (selectedDate && !isNaN(selectedDate.getTime())) {
+                TARGET_DATE = selectedDate;
+                localStorage.setItem('valentineDate', TARGET_DATE.getTime().toString());
+                updateCountdown();
+                showRomanticMessage("Date saved! Counting down! ⏳");
+                datePickerContainer.style.display = 'none';
+            } else {
+                alert("Please select a valid date and time!");
+            }
+        }
+
+        // Event Listeners
+        yesButton.addEventListener('click', () => {
+            yesResponse.style.display = 'block';
+            noResponse.style.display = 'none';
+            reallyNoResponse.style.display = 'none';
+            createHearts(30);
+            createNameHearts();
+            showRomanticMessage();
+        });
+
+        noButton.addEventListener('click', () => {
+            noResponse.style.display = 'block';
+            yesResponse.style.display = 'none';
+            reallyNoResponse.style.display = 'none';
+            createHearts(5);
+        });
+
+        document.getElementById('yesAfterNo').addEventListener('click', () => {
+            yesResponse.style.display = 'block';
+            noResponse.style.display = 'none';
+            reallyNoResponse.style.display = 'none';
+            createHearts(25);
+            createNameHearts();
+        });
+
+        document.getElementById('reallyNo').addEventListener('click', () => {
+            reallyNoResponse.style.display = 'block';
+            noResponse.style.display = 'none';
+            yesResponse.style.display = 'none';
+            createHearts(10);
+        });
+
+        document.getElementById('finalYes').addEventListener('click', () => {
+            yesResponse.style.display = 'block';
+            reallyNoResponse.style.display = 'none';
+            createHearts(40);
+            createNameHearts();
+            showRomanticMessage();
+        });
+
+        document.getElementById('finalYes2').addEventListener('click', () => {
+            yesResponse.style.display = 'block';
+            reallyNoResponse.style.display = 'none';
+            createHearts(40);
+            createNameHearts();
+            showRomanticMessage();
+        });
+
+        document.getElementById('resetButton').addEventListener('click', () => {
+            yesResponse.style.display = 'none';
+            noResponse.style.display = 'none';
+            reallyNoResponse.style.display = 'none';
+            createHearts(10);
+        });
+
+        // Date picker events
+        settingsBtn.addEventListener('click', () => {
+            datePickerContainer.style.display = 'flex';
+        });
+
+        saveDateBtn.addEventListener('click', saveDate);
+
+        cancelDateBtn.addEventListener('click', () => {
+            datePickerContainer.style.display = 'none';
+        });
+
+        // Close date picker when clicking outside
+        datePickerContainer.addEventListener('click', (e) => {
+            if (e.target === datePickerContainer) {
+                datePickerContainer.style.display = 'none';
+            }
+        });
+
+        // Initialize
+        loadSavedDate();
+        updateCountdown(); // Call immediately
+        const countdownInterval = setInterval(updateCountdown, 1000); // Update every second
+        
+        // Initial effects
+        setTimeout(() => {
+            createHearts(8);
+            createNameHearts();
+            showRomanticMessage();
+        }, 1000);
+        
+        // Show messages periodically
+        setInterval(() => {
+            if (Math.random() > 0.6) {
+                showRomanticMessage();
+            }
+        }, 12000);
+        
+        // Create name hearts periodically
+        setInterval(createNameHearts, 15000);
+        
+        // Create background hearts
+        setInterval(() => {
+            if (Math.random() > 0.8) {
+                createHearts(1);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
